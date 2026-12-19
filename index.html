@@ -10168,11 +10168,15 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const nm=()=>!!(window.PM_NOEUR&&!window.PM_OW);
 function head(m,small,title,chip,cls){
   const h=m.querySelector('.modalhead h2');if(!h)return;
-  m.querySelectorAll('.modalhead .mg-chip').forEach(x=>x.remove());
-  if(chip){const c=document.createElement('span');c.className='mg-chip '+(cls||'');c.textContent=chip;h.before(c)}
   const cur=h.textContent;const src=(h.dataset.mgout===cur&&h.dataset.mgsrc)?h.dataset.mgsrc:cur;
   const t=title==null?src:title;
-  h.innerHTML=(small?'<small>'+esc(small)+'</small>':'')+'<span class="mg-t">'+esc(t)+'</span>';
+  const html=(small?'<small>'+esc(small)+'</small>':'')+'<span class="mg-t">'+esc(t)+'</span>';
+  const ch=m.querySelectorAll('.modalhead .mg-chip');
+  const chipOk=chip?(ch.length===1&&ch[0].textContent===chip&&ch[0].className==='mg-chip '+(cls||'')&&ch[0].nextElementSibling===h):ch.length===0;
+  if(chipOk&&h.innerHTML===html)return;
+  ch.forEach(x=>x.remove());
+  if(chip){const c=document.createElement('span');c.className='mg-chip '+(cls||'');c.textContent=chip;h.before(c)}
+  h.innerHTML=html;
   h.dataset.mgsrc=src;h.dataset.mgout=h.textContent;
 }
 function src(m){const h=m.querySelector('.modalhead h2');if(!h)return '';return (h.dataset.mgout===h.textContent&&h.dataset.mgsrc)?h.dataset.mgsrc:h.textContent}
@@ -10281,7 +10285,7 @@ function limit(L){
   cards.forEach((c,i)=>c.classList.toggle('mg-hid',i>=lim));
   L.querySelectorAll('.mg-mh').forEach(h=>{const n=h.nextElementSibling;h.classList.toggle('mg-hid',!n||!n.classList.contains('mv-c')||n.classList.contains('mg-hid'))});
   const f=document.querySelector('.mg-foot span');
-  if(f){if(!f.dataset.b)f.dataset.b=f.textContent;f.textContent=rem>0?'Mostrati '+lim+' di '+cards.length:f.dataset.b}
+  if(f){if(!f.dataset.b)f.dataset.b=f.textContent;const ft=rem>0?'Mostrati '+lim+' di '+cards.length:f.dataset.b;if(f.textContent!==ft)f.textContent=ft}
   let m=document.querySelector('.mg-more');
   if(rem>0){if(!m){m=document.createElement('button');m.type='button';m.className='mg-more';(document.querySelector('.mg-foot')||L).after(m)}
     const t='Mostra altri '+Math.min(50,rem);if(m.textContent!==t)m.textContent=t}
@@ -10659,9 +10663,13 @@ const mil=v=>{const r=Math.round(v*1000)/1000;if(Math.abs(Math.round(r*100)-r*10
 const pnum=x=>{x=String(x||'').trim().replace(/\s|€/g,'');if(!x)return NaN;if(x.includes(','))return parseFloat(x.replace(/\./g,'').replace(',','.'));if(/^\d{1,3}(\.\d{3})+$/.test(x))return parseFloat(x.replace(/\./g,''));return parseFloat(x)};
 function head(m,small,title,chip,cls,sub){
   const h=m.querySelector('.modalhead h2');if(!h)return;
-  m.querySelectorAll('.modalhead .ac-chip').forEach(x=>x.remove());
+  const html=(small?'<small>'+esc(small)+'</small>':'')+'<span class="ac-t">'+esc(title)+'</span>'+(sub?'<small class="ac-sub">'+esc(sub)+'</small>':'');
+  const ch=m.querySelectorAll('.modalhead .ac-chip');
+  const chipOk=chip?(ch.length===1&&ch[0].textContent===chip&&ch[0].className==='ac-chip '+(cls||'')&&ch[0].nextElementSibling===h):ch.length===0;
+  if(chipOk&&h.innerHTML===html)return;
+  ch.forEach(x=>x.remove());
   if(chip){const c=document.createElement('span');c.className='ac-chip '+(cls||'');c.textContent=chip;h.before(c)}
-  h.innerHTML=(small?'<small>'+esc(small)+'</small>':'')+'<span class="ac-t">'+esc(title)+'</span>'+(sub?'<small class="ac-sub">'+esc(sub)+'</small>':'');
+  h.innerHTML=html;
 }
 /* ---------- liste ---------- */
 function foot(L,h){let f=document.querySelector('.ac-foot');if(!f){f=document.createElement('div');f.className='ac-foot';L.after(f)}f.innerHTML=h}
@@ -10672,7 +10680,7 @@ function limit(L){
   cards.forEach((c,i)=>c.classList.toggle('ac-hid',i>=lim));
   L.querySelectorAll('.ac-mh').forEach(h=>{const n=h.nextElementSibling;h.classList.toggle('ac-hid',!n||!n.classList.contains('mv-c')||n.classList.contains('ac-hid'))});
   const f=document.querySelector('.ac-foot span');
-  if(f){if(!f.dataset.b)f.dataset.b=f.textContent;f.textContent=rem>0?'Mostrati '+lim+' di '+cards.length:f.dataset.b}
+  if(f){if(!f.dataset.b)f.dataset.b=f.textContent;const ft=rem>0?'Mostrati '+lim+' di '+cards.length:f.dataset.b;if(f.textContent!==ft)f.textContent=ft}
   let m=document.querySelector('.ac-more');
   if(rem>0){if(!m){m=document.createElement('button');m.type='button';m.className='ac-more';(document.querySelector('.ac-foot')||L).after(m)}
     const t='Mostra altri '+Math.min(50,rem);if(m.textContent!==t)m.textContent=t}
